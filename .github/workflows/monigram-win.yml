@@ -26,6 +26,8 @@ jobs:
 
     env:
       PREPARE_PATH: "Telegram/build/prepare/prepare.py"
+      # dump_syms needs ATL (missing on the runner) and is not used by the app.
+      SKIP_DUMPSYMS: "1"
       MONIKA_API_ID: ${{ secrets.MONIKA_API_ID }}
       MONIKA_API_HASH: ${{ secrets.MONIKA_API_HASH }}
 
