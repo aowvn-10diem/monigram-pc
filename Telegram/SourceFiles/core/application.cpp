@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "iv/editor/iv_editor_window.h"
 #include "lang/lang_translator.h"
 #include "lang/lang_cloud_manager.h"
+#include "lang/lang_keys.h"
 #include "lang/lang_hardcoded.h"
 #include "lang/lang_instance.h"
 #include "inline_bots/bot_attach_web_view.h"
@@ -108,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/cached_webview_availability.h"
 #include "test/test_agent.h"
 
+#include <QtCore/QFile>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QMimeDatabase>
 #include <QtGui/QGuiApplication>
@@ -348,6 +350,22 @@ void Application::run() {
 
 	_translator = std::make_unique<Lang::Translator>();
 	QCoreApplication::instance()->installTranslator(_translator.get());
+
+	// Monigram: on the very first launch switch to Vietnamese when the
+	// system is Vietnamese. The marker file keeps later launches from
+	// overriding a language the user has chosen.
+	{
+		const auto marker = cWorkingDir() + u"tdata/monigram_lang_init"_q;
+		if (!QFile::exists(marker)) {
+			auto file = QFile(marker);
+			if (file.open(QIODevice::WriteOnly)) {
+				file.close();
+			}
+			if (Lang::Id().isEmpty() && Lang::IsVietnameseSystem()) {
+				Lang::CurrentCloudManager().switchToLanguage(u"vi"_q);
+			}
+		}
+	}
 
 	style::StartManager(cScale());
 	Ui::Accessible::Init();

@@ -85,6 +85,12 @@ introNextButton: RoundButton(defaultActiveButton) {
 		font: font(boxFontSize semibold);
 	}
 }
+introLangButton: RoundButton(defaultActiveButton) {
+	height: 30px;
+	radius: 15px;
+	textTop: 6px;
+	style: semiboldTextStyle;
+}
 introFragmentIcon: icon{{ "fragment", activeButtonFg }};
 introFragmentIconOver: icon{{ "fragment", activeButtonFgOver }};
 introFragmentButton: RoundButton(introNextButton) {

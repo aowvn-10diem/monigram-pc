@@ -4,6 +4,9 @@ name: Monigram Windows.
 # First run builds all libraries (long). The libraries cache is saved even
 # when the library step hits its timeout, so a re-run resumes where it stopped.
 
+# Runs on pushes whose commit message contains [full-build], or manually.
+# Every other push only gets the quick compile check (monigram-win-check.yml).
+
 on:
   push:
     branches:
@@ -21,6 +24,7 @@ concurrency:
 jobs:
   windows:
     name: Windows x64 Release
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full-build]')
     runs-on: windows-latest
     timeout-minutes: 360
 

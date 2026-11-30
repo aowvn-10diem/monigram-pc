@@ -24,8 +24,14 @@ StartWidget::StartWidget(
 	not_null<Data*> data)
 : Step(parent, account, data, true) {
 	setMouseTracking(true);
-	setTitleText(rpl::single(u"Telegram Desktop"_q));
-	setDescriptionText(tr::lng_intro_about());
+	setTitleText(rpl::single(u"Monigram"_q));
+	setDescriptionText(rpl::producer<QString>(
+		(rpl::single(rpl::empty) | rpl::then(Lang::Updated()))
+			| rpl::map([] {
+				return Lang::IsVietnameseUi()
+					? u"Nh\u1eafn tin cho c\u00f4ng vi\u1ec7c.\nNhanh, nh\u1eb9 v\u00e0 b\u1ea3o m\u1eadt."_q
+					: u"Messaging built for work.\nFast, light and secure."_q;
+			})));
 	show();
 }
 
@@ -35,7 +41,12 @@ void StartWidget::submit() {
 }
 
 rpl::producer<QString> StartWidget::nextButtonText() const {
-	return tr::lng_start_msgs();
+	return (rpl::single(rpl::empty) | rpl::then(Lang::Updated()))
+		| rpl::map([] {
+			return Lang::IsVietnameseUi()
+				? u"B\u1eaft \u0111\u1ea7u nh\u1eafn tin"_q
+				: tr::lng_start_msgs(tr::now);
+		});
 }
 
 rpl::producer<> StartWidget::nextButtonFocusRequests() const {

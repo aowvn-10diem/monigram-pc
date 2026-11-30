@@ -798,6 +798,26 @@ QString Id() {
 	return GetInstance().id();
 }
 
+bool IsVietnameseSystem() {
+	const auto locale = QLocale::system();
+	if (locale.territory() == QLocale::Vietnam) {
+		return true;
+	}
+	for (const auto &language : locale.uiLanguages()) {
+		if (language.startsWith(u"vi"_q, Qt::CaseInsensitive)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+bool IsVietnameseUi() {
+	const auto id = Id();
+	return id.isEmpty()
+		? IsVietnameseSystem()
+		: id.startsWith(u"vi"_q, Qt::CaseInsensitive);
+}
+
 rpl::producer<> Updated() {
 	return GetInstance().updated();
 }
