@@ -1793,6 +1793,8 @@ PRIVATE
     menu/menu_ttl_validator.h
     monigram/monigram_bubble.cpp
     monigram/monigram_bubble.h
+    monigram/monigram_need_you.cpp
+    monigram/monigram_need_you.h
     monigram/monigram_notify_center.cpp
     monigram/monigram_notify_center.h
     mtproto/config_loader.cpp

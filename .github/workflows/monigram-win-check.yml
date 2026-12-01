@@ -161,7 +161,7 @@ jobs:
         run: |
           cd "$TBUILD/$REPO_NAME"
           # Everything after the last commit that a full build verified (a3325d0).
-          CHECK_BASE=a3325d0
+          CHECK_BASE=834851e
           CHANGED=$(git diff --name-only --diff-filter=AM "$CHECK_BASE" HEAD -- 'Telegram/SourceFiles/*.cpp' || true)
           echo "Changed sources:"; echo "$CHANGED"
           ninja -C out -f build-Release.ninja -t targets all | tr '\\' '/' | sed 's/: .*//' > ../all_targets.txt

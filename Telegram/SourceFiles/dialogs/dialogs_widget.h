@@ -39,6 +39,10 @@ class TopBarWidget;
 class ContactStatus;
 } // namespace HistoryView
 
+namespace Monigram {
+class NeedYouBar;
+} // namespace Monigram
+
 namespace Ui {
 class AbstractButton;
 class IconButton;
@@ -367,6 +371,7 @@ private:
 	std::unique_ptr<HistoryView::ContactStatus> _forumReportBar;
 
 	base::unique_qptr<Ui::RpWidget> _chatFilters;
+	base::unique_qptr<Monigram::NeedYouBar> _needYou;
 
 	base::unique_qptr<Ui::SlideWrap<Ui::RpWidget>> _topBarSuggestion;
 	base::unique_qptr<Ui::RpWidget> _topBarSuggestionPlaceholder;
