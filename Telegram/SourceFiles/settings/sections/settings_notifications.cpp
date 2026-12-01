@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "settings/sections/settings_notifications.h"
 
+#include "monigram/monigram_bubble.h"
+
 #include "api/api_authorizations.h"
 #include "api/api_reactions_notify_settings.h"
 #include "api/api_ringtones.h"
@@ -1326,6 +1328,35 @@ void BuildCallNotificationsSection(SectionBuilder &builder) {
 		}) | rpl::on_next([=](bool toggled) {
 			authorizations->toggleCallsDisabledHere(!toggled);
 		}, acceptCalls->lifetime());
+	}
+
+	// Monigram: floating chat bubble, off by default.
+	builder.addSkip(st::settingsCheckboxesSkip);
+	builder.addDivider();
+	builder.addSkip(st::settingsCheckboxesSkip);
+	builder.addSubsectionTitle({
+		.id = u"notifications/monigram"_q,
+		.title = rpl::single(Lang::IsVietnameseUi()
+			? u"Bong b\u00f3ng chat"_q
+			: u"Chat bubble"_q),
+		.keywords = { u"bubble"_q, u"bong bong"_q, u"floating"_q },
+	});
+	const auto bubble = builder.addButton({
+		.id = u"notifications/monigram/bubble"_q,
+		.title = rpl::single(Lang::IsVietnameseUi()
+			? u"Hi\u1ec7n bong b\u00f3ng chat n\u1ed5i khi thu nh\u1ecf \u1ee9ng d\u1ee5ng"_q
+			: u"Show a floating chat bubble when the app is in background"_q),
+		.icon = { &st::menuIconNotifications },
+		.toggled = rpl::single(Monigram::BubbleEnabled()),
+		.keywords = { u"bubble"_q, u"bong bong"_q, u"floating"_q },
+	});
+	if (bubble) {
+		bubble->toggledChanges(
+		) | rpl::filter([](bool toggled) {
+			return (toggled != Monigram::BubbleEnabled());
+		}) | rpl::on_next([](bool toggled) {
+			Monigram::SetBubbleEnabled(toggled);
+		}, bubble->lifetime());
 	}
 }
 

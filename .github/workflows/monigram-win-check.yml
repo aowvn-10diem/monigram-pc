@@ -1,8 +1,8 @@
 name: Monigram compile check.
 
-# Quick check (about 30 minutes instead of 2.5 hours): restores the cached
-# libraries, configures, then compiles only the .cpp files changed by the
-# last commit (plus the generated style and language code they depend on).
+# Quick check (about 30-40 minutes instead of 2.5 hours): restores the cached
+# libraries, configures, then compiles only the .cpp files changed since the
+# last fully built commit (plus the generated style and language code).
 
 on:
   push:
@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
-          fetch-depth: 2
+          fetch-depth: 40
           path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
 
       - name: First set up.
@@ -160,7 +160,9 @@ jobs:
         shell: bash
         run: |
           cd "$TBUILD/$REPO_NAME"
-          CHANGED=$(git diff --name-only HEAD~1 HEAD -- 'Telegram/SourceFiles/*.cpp' || true)
+          # Everything after the last commit that a full build verified (a3325d0).
+          CHECK_BASE=a3325d0
+          CHANGED=$(git diff --name-only --diff-filter=AM "$CHECK_BASE" HEAD -- 'Telegram/SourceFiles/*.cpp' || true)
           echo "Changed sources:"; echo "$CHANGED"
           ninja -C out -f build-Release.ninja -t targets all | tr '\\' '/' | sed 's/: .*//' > ../all_targets.txt
           TARGETS=""
