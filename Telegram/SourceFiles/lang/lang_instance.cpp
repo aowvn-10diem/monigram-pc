@@ -18,6 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/qthelp_regex.h"
 #include "test/test_l10n_seams.h"
 
+#include <QtCore/QFile>
+#include <QtCore/QTimeZone>
+#include <QtCore/QDateTime>
+
 #include "lang_auto_counts.h" // kKeysCount, kTagsCount.
 
 namespace Lang {
@@ -271,6 +275,19 @@ void Instance::setBaseId(const QString &baseId, const QString &pluralId) {
 		}
 		_base->switchToId({ baseId, pluralId });
 	}
+}
+
+void Instance::switchToEmbedded(
+		const Language &language,
+		const QByteArray &content) {
+	reset(language);
+	if (!content.isEmpty()) {
+		loadFromContent(content);
+	}
+	updatePluralRules();
+	updateChoosingStickerReplacement();
+	Local::writeLangPack();
+	_updated.fire({});
 }
 
 void Instance::switchToCustomFile(const QString &filePath) {
@@ -808,7 +825,29 @@ bool IsVietnameseSystem() {
 			return true;
 		}
 	}
+	// Monigram is Vietnamese by default: a Windows set to another
+	// language but living in the UTC+7 zone (Vietnam) is still Vietnamese.
+	const auto zone = QTimeZone::systemTimeZone();
+	if (zone.isValid()
+		&& zone.offsetFromUtc(QDateTime::currentDateTimeUtc()) == 7 * 3600) {
+		return true;
+	}
 	return false;
+}
+
+Language MonigramVietnameseLanguage() {
+	return {
+		u"vi"_q,
+		u"vi"_q,
+		QString(),
+		u"Vietnamese"_q,
+		u"Ti\u1ebfng Vi\u1ec7t"_q,
+	};
+}
+
+QByteArray MonigramVietnamesePack() {
+	auto file = QFile(u":/misc/monigram_vi.strings"_q);
+	return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
 bool IsVietnameseUi() {

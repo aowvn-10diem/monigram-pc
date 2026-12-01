@@ -109,10 +109,15 @@ Widget::Widget(
 			}),
 		st::introLangButton);
 	_langToggle->setClickedCallback([=] {
-		Lang::CurrentCloudManager().switchToLanguage(
-			Lang::IsVietnameseUi()
-				? Lang::DefaultLanguageId()
-				: u"vi"_q);
+		if (Lang::IsVietnameseUi()) {
+			Lang::CurrentCloudManager().applyEmbedded(
+				Lang::DefaultLanguage(),
+				QByteArray());
+		} else {
+			Lang::CurrentCloudManager().applyEmbedded(
+				Lang::MonigramVietnameseLanguage(),
+				Lang::MonigramVietnamesePack());
+		}
 	});
 	_langToggle->show();
 	controller->setDefaultFloatPlayerDelegate(floatPlayerDelegate());

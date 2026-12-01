@@ -581,6 +581,22 @@ void CloudManager::performSwitch(const Language &data) {
 	requestLangPackDifference(Pack::Base);
 }
 
+void CloudManager::applyEmbedded(
+		const Language &data,
+		const QByteArray &content) {
+	_restartAfterSwitch = false;
+	_langpack.switchToEmbedded(data, content);
+	if (_api) {
+		const auto mtproto = &_api->instance();
+		mtproto->reInitConnection(mtproto->mainDcId());
+		requestLangPackDifference(Pack::Base);
+		requestLangPackDifference(Pack::Current);
+	} else {
+		// Resent by resendRequests() once the API is ready.
+		packRequestId(Pack::Current) = -1;
+	}
+}
+
 void CloudManager::performSwitchAndAddToRecent(const Language &data) {
 	Local::pushRecentLanguage(data);
 	performSwitch(data);

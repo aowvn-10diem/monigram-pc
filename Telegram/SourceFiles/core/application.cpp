@@ -351,19 +351,16 @@ void Application::run() {
 	_translator = std::make_unique<Lang::Translator>();
 	QCoreApplication::instance()->installTranslator(_translator.get());
 
-	// Monigram: on the very first launch switch to Vietnamese when the
-	// system is Vietnamese. The marker file keeps later launches from
-	// overriding a language the user has chosen.
-	{
-		const auto marker = cWorkingDir() + u"tdata/monigram_lang_init"_q;
-		if (!QFile::exists(marker)) {
-			auto file = QFile(marker);
-			if (file.open(QIODevice::WriteOnly)) {
-				file.close();
-			}
-			if (Lang::Id().isEmpty() && Lang::IsVietnameseSystem()) {
-				Lang::CurrentCloudManager().switchToLanguage(u"vi"_q);
-			}
+	// Monigram: Vietnamese by default. While the user has not chosen any
+	// language (the id is empty) apply the embedded Vietnamese pack, unless
+	// the system is clearly not Vietnamese. It is instant and works offline,
+	// the cloud pack then refreshes it in the background.
+	if (Lang::Id().isEmpty() && Lang::IsVietnameseSystem()) {
+		const auto pack = Lang::MonigramVietnamesePack();
+		if (!pack.isEmpty()) {
+			Lang::CurrentCloudManager().applyEmbedded(
+				Lang::MonigramVietnameseLanguage(),
+				pack);
 		}
 	}
 
