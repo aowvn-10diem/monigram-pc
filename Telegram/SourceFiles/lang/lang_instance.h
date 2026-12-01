@@ -35,6 +35,10 @@ QString CloudLangPackName();
 QString CustomLanguageId();
 Language DefaultLanguage();
 
+// Monigram: Vietnamese pack embedded into the executable.
+[[nodiscard]] Language MonigramVietnameseLanguage();
+[[nodiscard]] QByteArray MonigramVietnamesePack();
+
 class Instance;
 Instance &GetInstance();
 
@@ -53,6 +57,9 @@ public:
 
 	void switchToId(const Language &language);
 	void switchToCustomFile(const QString &filePath);
+	void switchToEmbedded(
+		const Language &language,
+		const QByteArray &content);
 
 	Instance(const Instance &other) = delete;
 	Instance &operator=(const Instance &other) = delete;

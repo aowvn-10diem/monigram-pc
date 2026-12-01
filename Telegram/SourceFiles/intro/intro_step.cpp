@@ -37,12 +37,64 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/ui_utility.h"
 #include "window/window_controller.h"
 
+#include <QtGui/QPainterPath>
+
 #include "styles/style_intro.h"
 #include "styles/style_window.h"
 
 namespace Intro {
 namespace details {
 namespace {
+
+constexpr auto kMonigramLogoSize = 104;
+
+[[nodiscard]] QColor MixColors(QColor a, QColor b, float64 t) {
+	return QColor(
+		int(base::SafeRound(a.red() + (b.red() - a.red()) * t)),
+		int(base::SafeRound(a.green() + (b.green() - a.green()) * t)),
+		int(base::SafeRound(a.blue() + (b.blue() - a.blue()) * t)));
+}
+
+// Ocean to emerald, the same stops as in the Monigram logo.
+[[nodiscard]] QColor MonigramCoverColor(float64 t) {
+	const auto top = QColor(0x07, 0x58, 0xC8);
+	const auto middle = QColor(0x07, 0x9C, 0xB3);
+	const auto bottom = QColor(0x12, 0xBA, 0x7A);
+	return (t < 0.5)
+		? MixColors(top, middle, t * 2.)
+		: MixColors(middle, bottom, (t - 0.5) * 2.);
+}
+
+[[nodiscard]] const QPixmap &MonigramLogoPixmap() {
+	static auto result = QPixmap();
+	if (result.isNull()) {
+		const auto ratio = style::DevicePixelRatio();
+		auto image = QImage(u":/gui/art/logo_256.png"_q).scaled(
+			kMonigramLogoSize * ratio,
+			kMonigramLogoSize * ratio,
+			Qt::IgnoreAspectRatio,
+			Qt::SmoothTransformation);
+		result = Ui::PixmapFromImage(std::move(image));
+	}
+	return result;
+}
+
+void PaintMonigramLogo(QPainter &p, int left, int top) {
+	const auto rect = QRectF(left, top, kMonigramLogoSize, kMonigramLogoSize);
+	const auto radius = kMonigramLogoSize * 0.22;
+	p.save();
+	p.setRenderHint(QPainter::Antialiasing);
+	p.setRenderHint(QPainter::SmoothPixmapTransform);
+	auto path = QPainterPath();
+	path.addRoundedRect(rect, radius, radius);
+	p.setClipPath(path);
+	p.drawPixmap(rect.toRect(), MonigramLogoPixmap());
+	p.setClipping(false);
+	p.setPen(QPen(QColor(255, 255, 255, 190), 3));
+	p.setBrush(Qt::NoBrush);
+	p.drawRoundedRect(rect, radius, radius);
+	p.restore();
+}
 
 void PrepareSupportMode(not_null<Main::Session*> session) {
 	using ::Data::AutoDownload::Full;
@@ -423,7 +475,7 @@ void Step::prepareCoverMask() {
 	Assert(maskIntsPerLineAdded >= 0);
 	auto realHeight = static_cast<float64>(maskHeight - 1);
 	for (auto y = 0; y != maskHeight; ++y) {
-		auto color = anim::color(st::introCoverTopBg, st::introCoverBottomBg, y / realHeight);
+		auto color = MonigramCoverColor(y / realHeight);
 		auto colorInt = anim::getPremultiplied(color);
 		for (auto x = 0; x != maskWidth; ++x) {
 			*maskInts++ = colorInt;
@@ -467,8 +519,8 @@ void Step::paintCover(QPainter &p, int top) {
 	st::introCoverLeft.paint(p, left, coverHeight - st::introCoverLeft.height(), width());
 	st::introCoverRight.paint(p, width() - right - st::introCoverRight.width(), coverHeight - st::introCoverRight.height(), width());
 
-	auto planeLeft = (width() - st::introCoverIcon.width()) / 2 - st::introCoverIconLeft;
-	auto planeTop = top + st::introCoverIconTop;
+	auto planeLeft = (width() - kMonigramLogoSize) / 2;
+	auto planeTop = top + 40;
 	if (top < 0 && !_hasCover) {
 		const auto ratio = float64(st::introPlaneWidth / st::introPlaneHeight);
 		auto deltaLeft = -int(base::SafeRound(ratio * top));
@@ -476,7 +528,7 @@ void Step::paintCover(QPainter &p, int top) {
 		planeLeft += deltaLeft;
 	//	planeTop += top;
 	}
-	st::introCoverIcon.paint(p, planeLeft, planeTop, width());
+	PaintMonigramLogo(p, planeLeft, planeTop);
 }
 
 int Step::contentLeft() const {

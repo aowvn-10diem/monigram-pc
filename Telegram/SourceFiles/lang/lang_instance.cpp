@@ -18,6 +18,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/qthelp_regex.h"
 #include "test/test_l10n_seams.h"
 
+#include <QtCore/QFile>
+#include <QtCore/QRegularExpression>
+#include <QtCore/QTimeZone>
+#include <QtCore/QDateTime>
+
 #include "lang_auto_counts.h" // kKeysCount, kTagsCount.
 
 namespace Lang {
@@ -271,6 +276,19 @@ void Instance::setBaseId(const QString &baseId, const QString &pluralId) {
 		}
 		_base->switchToId({ baseId, pluralId });
 	}
+}
+
+void Instance::switchToEmbedded(
+		const Language &language,
+		const QByteArray &content) {
+	reset(language);
+	if (!content.isEmpty()) {
+		loadFromContent(content);
+	}
+	updatePluralRules();
+	updateChoosingStickerReplacement();
+	Local::writeLangPack();
+	_updated.fire({});
 }
 
 void Instance::switchToCustomFile(const QString &filePath) {
@@ -731,7 +749,32 @@ QString Instance::getNonDefaultValue(const QByteArray &key) const {
 		: QString();
 }
 
-void Instance::applyValue(const QByteArray &key, const QByteArray &value) {
+// Monigram: user-visible "Telegram" becomes "Monigram" in every language
+// pack, including the ones downloaded from the cloud. Links, @handles and
+// the "Telegram API" credit (lng_about_text1_api) are left as they are.
+[[nodiscard]] static QByteArray MonigramRebrand(
+		const QByteArray &key,
+		const QByteArray &value,
+		const QString &langId) {
+	if (key == "lng_about_text1") {
+		return (langId.startsWith(u"vi"_q)
+			? QString::fromUtf16(u"\u1ee8ng d\u1ee5ng kh\u00f4ng ch\u00ednh th\u1ee9c, ph\u00e1t tri\u1ec3n b\u1edfi AowVN, s\u1eed d\u1ee5ng {api_link}.")
+			: QString::fromUtf16(u"Unofficial app, developed by AowVN, using {api_link}.")).toUtf8();
+	}
+	if (key == "lng_about_text1_api" || !value.contains("Telegram")) {
+		return value;
+	}
+	static const auto expression = QRegularExpression(
+		u"(?<![/@.\\w])Telegram(?!\\.(?:org|me)\\b)"_q);
+	auto text = QString::fromUtf8(value);
+	text.replace(expression, u"Monigram"_q);
+	return text.toUtf8();
+}
+
+void Instance::applyValue(
+		const QByteArray &key,
+		const QByteArray &rawValue) {
+	const auto value = MonigramRebrand(key, rawValue, _id);
 	_nonDefaultValues[key] = value;
 	ParseKeyValue(key, value, [&](ushort key, QString &&value) {
 		_nonDefaultSet[key] = 1;
@@ -796,6 +839,48 @@ Instance &GetInstance() {
 
 QString Id() {
 	return GetInstance().id();
+}
+
+bool IsVietnameseSystem() {
+	const auto locale = QLocale::system();
+	if (locale.territory() == QLocale::Vietnam) {
+		return true;
+	}
+	for (const auto &language : locale.uiLanguages()) {
+		if (language.startsWith(u"vi"_q, Qt::CaseInsensitive)) {
+			return true;
+		}
+	}
+	// Monigram is Vietnamese by default: a Windows set to another
+	// language but living in the UTC+7 zone (Vietnam) is still Vietnamese.
+	const auto zone = QTimeZone::systemTimeZone();
+	if (zone.isValid()
+		&& zone.offsetFromUtc(QDateTime::currentDateTimeUtc()) == 7 * 3600) {
+		return true;
+	}
+	return false;
+}
+
+Language MonigramVietnameseLanguage() {
+	return {
+		u"vi"_q,
+		u"vi"_q,
+		QString(),
+		u"Vietnamese"_q,
+		u"Ti\u1ebfng Vi\u1ec7t"_q,
+	};
+}
+
+QByteArray MonigramVietnamesePack() {
+	auto file = QFile(u":/misc/monigram_vi.strings"_q);
+	return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+bool IsVietnameseUi() {
+	const auto id = Id();
+	return id.isEmpty()
+		? IsVietnameseSystem()
+		: id.startsWith(u"vi"_q, Qt::CaseInsensitive);
 }
 
 rpl::producer<> Updated() {

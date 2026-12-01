@@ -43,6 +43,7 @@ public:
 	void switchToLanguage(const QString &id);
 	void switchToLanguage(const Language &data);
 	void switchToTestLanguage();
+	void applyEmbedded(const Language &data, const QByteArray &content);
 	void setSuggestedLanguage(const QString &langCode);
 	QString suggestedLanguage() const {
 		return _suggestedLanguage;

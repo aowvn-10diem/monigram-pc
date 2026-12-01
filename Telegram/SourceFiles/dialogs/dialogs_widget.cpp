@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_utilities.h"
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/buttons.h"
+#include "monigram/monigram_need_you.h"
 #include "ui/widgets/chat_filters_tabs_strip.h"
 #include "ui/widgets/elastic_scroll.h"
 #include "ui/widgets/popup_menu.h"
@@ -554,6 +555,15 @@ Widget::Widget(
 			controller->closeForum();
 		}
 	});
+
+	if (_layout == Layout::Main) {
+		_needYou = base::make_unique_q<Monigram::NeedYouBar>(
+			this,
+			controller);
+		_needYou->heightValue() | rpl::skip(1) | rpl::on_next([=] {
+			updateControlsGeometry();
+		}, _needYou->lifetime());
+	}
 
 	setAcceptDrops(true);
 
@@ -4841,17 +4851,36 @@ void Widget::updateControlsGeometry() {
 				&& !searchInPeer())
 				? (_chatFilters->height() * (1. - narrowRatio))
 				: 0);
+		auto needYouSkip = 0;
+		if (_needYou) {
+			const auto shown = (_layout == Layout::Main)
+				&& !_childList
+				&& !_openedForum
+				&& !_openedFolder
+				&& !_searchState.community
+				&& _searchState.query.isEmpty()
+				&& !searchInPeer()
+				&& (narrowRatio == 0.);
+			_needYou->resizeToWidth(scrollWidth);
+			const auto barHeight = shown ? _needYou->height() : 0;
+			_needYou->setVisible(barHeight > 0);
+			if (barHeight > 0) {
+				_needYou->move(0, scrollTop);
+				needYouSkip = barHeight;
+			}
+		}
+		const auto listTop = scrollTop + needYouSkip;
 		const auto tabsSkip = (_suggestions && _suggestions->tabsOnly())
 			? _suggestions->tabsHeight()
 			: 0;
 		if (tabsSkip) {
-			_suggestions->setGeometry(0, scrollTop, scrollWidth, tabsSkip);
+			_suggestions->setGeometry(0, listTop, scrollWidth, tabsSkip);
 		}
-		const auto scrollHeight = height() - scrollTop - tabsSkip - bottomSkip;
+		const auto scrollHeight = height() - listTop - tabsSkip - bottomSkip;
 		const auto wasScrollHeight = _scroll->height();
 		_scroll->setGeometry(
 			0,
-			scrollTop + tabsSkip,
+			listTop + tabsSkip,
 			scrollWidth,
 			scrollHeight);
 		if (_chatsFilterSlideCanvas) {

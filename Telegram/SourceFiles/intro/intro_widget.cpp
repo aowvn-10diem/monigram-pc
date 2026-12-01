@@ -98,6 +98,28 @@ Widget::Widget(
 		account,
 		rpl::single(true))) {
 	_settings->entity()->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
+
+	_langToggle.create(
+		this,
+		(rpl::single(rpl::empty) | rpl::then(Lang::Updated()))
+			| rpl::map([] {
+				return Lang::IsVietnameseUi()
+					? u"English"_q
+					: u"Ti\u1ebfng Vi\u1ec7t"_q;
+			}),
+		st::introLangButton);
+	_langToggle->setClickedCallback([=] {
+		if (Lang::IsVietnameseUi()) {
+			Lang::CurrentCloudManager().applyEmbedded(
+				Lang::DefaultLanguage(),
+				QByteArray());
+		} else {
+			Lang::CurrentCloudManager().applyEmbedded(
+				Lang::MonigramVietnameseLanguage(),
+				Lang::MonigramVietnamesePack());
+		}
+	});
+	_langToggle->show();
 	controller->setDefaultFloatPlayerDelegate(floatPlayerDelegate());
 
 	getData()->country = ComputeNewAccountCountry();
@@ -445,6 +467,7 @@ void Widget::fixOrder() {
 	_next->raise();
 	if (_update) _update->raise();
 	if (_changeLanguage) _changeLanguage->raise();
+	_langToggle->raise();
 	_settings->raise();
 	_back->raise();
 	floatPlayerRaiseAll();
@@ -455,6 +478,7 @@ void Widget::moveToStep(Step *step, StackAction action, Animate animate) {
 	appendStep(step);
 	_back->raise();
 	_settings->raise();
+	_langToggle->raise();
 	if (_update) {
 		_update->raise();
 	}
@@ -844,6 +868,12 @@ void Widget::updateControlsGeometry() {
 			_settings->y());
 	}
 	_back->moveToLeft(0, controlsTop);
+	if (_langToggle) {
+		const auto onCover = getStep()->hasCover();
+		_langToggle->moveToRight(
+			onCover ? skip : (skip + _settings->width() + skip),
+			skip);
+	}
 
 	auto nextTopTo = getStep()->contentTop() + st::introNextTop;
 	auto nextTop = anim::interpolate(_nextTopFrom, nextTopTo, shown);

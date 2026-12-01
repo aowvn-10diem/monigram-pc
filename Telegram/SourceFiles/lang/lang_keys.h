@@ -39,6 +39,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Lang {
 
 [[nodiscard]] QString Id();
+[[nodiscard]] bool IsVietnameseSystem();
+[[nodiscard]] bool IsVietnameseUi();
 [[nodiscard]] rpl::producer<> Updated();
 [[nodiscard]] QString GetNonDefaultValue(const QByteArray &key);
 [[nodiscard]] QString DefaultLanguageId();

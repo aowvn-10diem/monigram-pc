@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/sandbox.h"
 #include "core/local_url_handlers.h"
 #include "core/launcher.h"
+#include "monigram/monigram_bubble.h"
 #include "core/proxy_rotation_manager.h"
 #include "core/ui_integration.h"
 #include "core/version.h"
@@ -53,6 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "iv/editor/iv_editor_window.h"
 #include "lang/lang_translator.h"
 #include "lang/lang_cloud_manager.h"
+#include "lang/lang_keys.h"
 #include "lang/lang_hardcoded.h"
 #include "lang/lang_instance.h"
 #include "inline_bots/bot_attach_web_view.h"
@@ -76,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "media/system_media_controls_manager.h"
 #include "window/notifications_manager.h"
 #include "window/themes/window_theme.h"
+#include "window/themes/window_themes_embedded.h"
 #include "ui/widgets/tooltip.h"
 #include "ui/gl/gl_detection.h"
 #include "ui/text/text_options.h"
@@ -108,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/cached_webview_availability.h"
 #include "test/test_agent.h"
 
+#include <QtCore/QFile>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QMimeDatabase>
 #include <QtGui/QGuiApplication>
@@ -349,6 +353,19 @@ void Application::run() {
 	_translator = std::make_unique<Lang::Translator>();
 	QCoreApplication::instance()->installTranslator(_translator.get());
 
+	// Monigram: Vietnamese by default. While the user has not chosen any
+	// language (the id is empty) apply the embedded Vietnamese pack, unless
+	// the system is clearly not Vietnamese. It is instant and works offline,
+	// the cloud pack then refreshes it in the background.
+	if (Lang::Id().isEmpty() && Lang::IsVietnameseSystem()) {
+		const auto pack = Lang::MonigramVietnamesePack();
+		if (!pack.isEmpty()) {
+			Lang::CurrentCloudManager().applyEmbedded(
+				Lang::MonigramVietnameseLanguage(),
+				pack);
+		}
+	}
+
 	style::StartManager(cScale());
 	Ui::Accessible::Init();
 	Ui::InitTextOptions();
@@ -358,6 +375,7 @@ void Application::run() {
 	startShortcuts();
 	startEmojiImageLoader();
 	startSystemDarkModeViewer();
+	Monigram::StartBubble();
 	Media::Player::start(_audio.get());
 	Media::Encode::ClearStaleTempFiles();
 	Storage::ClearStaleArchiveFiles();
@@ -569,6 +587,29 @@ void Application::startDomain() {
 
 void Application::startSettingsAndBackground() {
 	Local::rewriteSettingsIfNeeded();
+
+	// Monigram: Ocean accent colors and automatic dark mode, applied once
+	// before the theme starts so the very first frame is already themed.
+	{
+		const auto marker = cWorkingDir() + u"tdata/monigram_theme_init"_q;
+		if (!QFile::exists(marker)) {
+			auto file = QFile(marker);
+			if (file.open(QIODevice::WriteOnly)) {
+				file.close();
+			}
+			using Type = Window::Theme::EmbeddedType;
+			auto &colors = settings().themesAccentColors();
+			const auto day = QColor(0x0b, 0x86, 0xc4);
+			const auto night = QColor(0x2a, 0xa9, 0xc6);
+			colors.set(Type::Default, day);
+			colors.set(Type::DayBlue, day);
+			colors.set(Type::Night, night);
+			colors.set(Type::NightGreen, night);
+			settings().setSystemDarkModeEnabled(true);
+			Local::writeSettings();
+		}
+	}
+
 	Window::Theme::Background()->start();
 	checkSystemDarkMode();
 	Ui::SetScreenReaderModeDisabled(
