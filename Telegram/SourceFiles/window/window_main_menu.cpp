@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_domain.h"
 #include "main/main_session.h"
 #include "main/main_session_settings.h"
+#include "monigram/monigram_notify_center.h"
 #include "mtproto/mtproto_config.h"
 #include "settings/sections/settings_advanced.h"
 #include "settings/sections/settings_calls.h"
@@ -709,6 +710,12 @@ void MainMenu::setupMenu() {
 			{ &st::menuIconUserShow }
 		)->setClickedCallback([=] {
 			controller->show(PrepareContactsBox(controller));
+		});
+		addAction(
+			Monigram::NotifyCenterLabel(),
+			{ &st::menuIconNotifications }
+		)->setClickedCallback([=] {
+			Monigram::ShowNotifyCenterBox(controller);
 		});
 		addAction(
 			tr::lng_menu_calls(),

@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/notifications_manager.h"
 
+#include "monigram/monigram_notify_center.h"
+
 #include "api/api_reactions_notify_settings.h"
 #include "api/api_updates.h"
 #include "apiwrap.h"
@@ -1072,6 +1074,10 @@ void System::showNext() {
 				if (messageType) {
 					rememberShownIncoming(thread, notify->item);
 				}
+				Monigram::RecordNotification(
+					notify->item,
+					reactionNotification,
+					pollVoteNotification);
 				_manager->showNotification({
 					.item = notify->item,
 					.forwardedCount = forwardedCount,
