@@ -16,7 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "dialogs/dialogs_row.h"
 #include "history/history.h"
 #include "history/history_item.h"
-#include "lang/lang_instance.h"
+#include "lang/lang_keys.h"
 #include "main/main_session.h"
 #include "ui/painter.h"
 #include "window/window_session_controller.h"
@@ -59,6 +59,17 @@ NeedYouBar::NeedYouBar(
 		data.chatsListChanges() | rpl::to_empty
 	) | rpl::on_next([=] {
 		scheduleRefresh();
+	}, lifetime());
+
+	events(
+	) | rpl::filter([](not_null<QEvent*> e) {
+		return e->type() == QEvent::Leave;
+	}) | rpl::on_next([=] {
+		if (_over != -1) {
+			_over = -1;
+			setCursor(style::cur_default);
+			update();
+		}
 	}, lifetime());
 
 	hide();
@@ -213,14 +224,6 @@ void NeedYouBar::mouseMoveEvent(QMouseEvent *e) {
 	if (_over != over) {
 		_over = over;
 		setCursor((over >= 0) ? style::cur_pointer : style::cur_default);
-		update();
-	}
-}
-
-void NeedYouBar::leaveEvent(QEvent *e) {
-	if (_over != -1) {
-		_over = -1;
-		setCursor(style::cur_default);
 		update();
 	}
 }
