@@ -76,7 +76,7 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | Android | 🟡 `ActivityCenterFragment`, chuông hiện là menu item ở thanh trên danh sách chat kèm badge đỏ (⬜ sẽ chuyển xuống thanh dưới theo K6), dữ liệu ở SQLite riêng `monika.db` ([A5]). Tab "Hoạt động" ở thanh dưới là màn **khác** (chat có @ chưa đọc). Mức hoàn thiện lọc, backfill, mở đúng tin ở mọi loại chat: chưa có biên bản test. |
 | PC | 🟡 `monigram_notify_center.*`, vào từ menu chính, hook ở `window/notifications_manager.cpp`, chỉ lưu trong bộ nhớ. Chưa có chuông trên đầu danh sách chat, chưa lưu bền. |
 | Tiêu chí chấp nhận | (1) Dùng 2 tài khoản: tag ra đúng 1 MENTION, reply ra 1 REPLY, reaction ra 1 REACTION, không trùng. (2) Bấm item mở đúng tin ở chat riêng, nhóm, supergroup, kênh có comment, forum. (3) Đọc trong chat thì item đổi đã đọc và ngược lại. (4) Badge chuông khớp số chưa đọc. (5) Android: kill app giữa chừng backfill, mở lại chạy tiếp, không trùng. |
-| Quy tắc không được phá | Không sửa schema `cache4.db` của Telegram ([A5]). Tên người/chat lấy lúc hiển thị, không lưu cứng. Mọi bảng có cột `account` (đa tài khoản). Hook chỉ gọi một hàm static, bọc `try/catch`. Chuông phải luôn thấy được ở màn danh sách chat (đã từng bị mất khi gộp nhánh: 30/11). Vị trí mới (theo K6): mục cuối thanh dưới, thay Menu cũ, có chấm đỏ số chưa đọc. |
+| Quy tắc không được phá | Không sửa schema `cache4.db` của Telegram ([A5]). Tên người/chat lấy lúc hiển thị, không lưu cứng. Mọi bảng có cột `account` (đa tài khoản). Hook chỉ gọi một hàm static, bọc `try/catch`. Chuông phải luôn thấy được ở màn danh sách chat (đã từng bị mất khi gộp nhánh: 30/11). Vị trí (sếp chốt): mục cuối thanh dưới, thay chỗ avatar/Menu cũ, có chấm đỏ số chưa đọc. |
 
 ### K5. Giao diện Ocean + dark mode
 | Mục | Nội dung |
@@ -91,7 +91,7 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 ### K6. Bố cục: thanh dưới đáy, thẻ "Cần bạn", tiến độ
 | Mục | Nội dung |
 |---|---|
-| Mô tả | Đầu màn chính gọn: chữ "Monigram" + **avatar ở góc phải thanh trên**; **bỏ icon ba chấm, bỏ icon tìm kiếm và bỏ luôn khung tìm kiếm trên cùng**. Điều hướng dồn xuống khu ngón cái ở đáy: **Chat · Hoạt động · Soạn · Tìm · Chuông** (Soạn, Tìm là nút hành động). Mục cuối cùng, trước là "Menu"/avatar, nay là **chuông Trung tâm thông báo kèm chấm đỏ số chưa đọc** (theo điều phối viên báo lại ý sếp 01/12, chờ sếp xác nhận một dòng). Bấm nút **Tìm** thì **bàn phím tự bật** để gõ ngay. Thẻ "Cần bạn" đầu danh sách chat: số việc cần trả lời + vòng tiến độ "đã xong hôm nay" (đếm cục bộ) + nút Xem, đặt đúng vùng mắt quét đầu tiên, dễ nhìn. |
+| Mô tả | Đầu màn chính gọn: chữ "Monigram" + **avatar ở góc phải thanh trên**; **bỏ icon ba chấm, bỏ icon tìm kiếm và bỏ luôn khung tìm kiếm trên cùng**. Điều hướng dồn xuống khu ngón cái ở đáy: **Chat · Hoạt động · Soạn · Tìm · Chuông** (Soạn, Tìm là nút hành động). Mục cuối cùng, trước là "Menu"/avatar, nay là **chuông Trung tâm thông báo kèm chấm đỏ số chưa đọc** (sếp chốt 01/12: avatar lên góc phải, chuông xuống thay chỗ avatar cũ). Bấm nút **Tìm** thì **bàn phím tự bật** để gõ ngay. Thẻ "Cần bạn" đầu danh sách chat: số việc cần trả lời + vòng tiến độ "đã xong hôm nay" (đếm cục bộ) + nút Xem, đặt đúng vùng mắt quét đầu tiên, dễ nhìn. |
 | Nguồn | Sếp 29/11 16:44 ("làm cả", cần-bạn/việc/menu xuống dưới, trên đầu chỉ còn chữ Monigram), 18:15 ("cứ làm"); chốt 01/12 04:11 (avatar góc phải, bỏ ba chấm + tìm kiếm + khung tìm kiếm, PC làm thẻ Cần bạn, bàn phím tự bật khi bấm Tìm). |
 | Android | 🟡 `MonikaTabs`, `MonikaNeedCard`, `MonikaProgress` (hook MainTabsActivity, DialogsActivity, GlassTabView). Tab Hoạt động = chat có @ chưa đọc. Chưa test máy thật. **Việc mới theo chốt 01/12** (⬜): avatar sang góc phải thanh trên, bỏ ba chấm/tìm kiếm/khung tìm, bàn phím tự bật khi bấm Tìm. Còn lại chưa duyệt: thư mục dạng viên thuốc, tô nền tin nhắc đến bạn, glass header cho tab Hoạt động. |
 | PC | ⬜ **Có làm** thẻ "Cần bạn" + tiến độ (sếp chốt 01/12), đặt đúng vùng mắt quét; cách bố trí cụ thể trên màn rộng cần thiết kế riêng. |
@@ -147,8 +147,8 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | Trạng thái | Android ⬜ (chưa làm gì ở Phase 8 đến 12). PC/Web/iOS ➖: PLAN chỉ nói Android. |
 | Tiêu chí chấp nhận | Theo PLAN: mua thử bằng license tester thì Plus mở, hủy/hết hạn thì khóa, cài lại thì khôi phục; theme Plus đổi tức thì; @all trên nhóm 300 người đủ lô, không flood; backup 1 chat 10.000 tin + 1 GB, kill giữa chừng chạy tiếp không trùng. |
 | Quy tắc không được phá | Mọi tính năng Plus nằm trong `org.telegram.monika.plus`, mở khóa qua một lớp duy nhất `Entitlement.isPlus()` ([A10]). Không thu phí tính năng lõi (K1 đến K9). Không có server riêng ở bản đầu (nếu cần: Cloudflare Worker gói miễn phí). Plus gắn tài khoản Google Play, không gắn tài khoản Telegram. Liệt kê mọi hình thức kiếm tiền trong mô tả store. |
-| Giá và dùng thử | **Dùng thử 14 ngày** (sếp chốt, tin 04:13). **Giá 30.000đ/tháng** do điều phối viên báo lại là sếp đã chốt; tin trích của sếp chỉ nhắc 14 ngày nên chờ sếp xác nhận một dòng. Giá năm: chưa có. |
-| **Cần sếp xác nhận** | Giá tháng 30.000đ (xác nhận lại) và giá năm; có làm PC/iOS cho Công việc+ không; kênh bán B2B ngoài Play (Q8); loại tài khoản Play (Q6). Tên gói đã chốt. Lưu ý: tên mã trong code vẫn là `org.telegram.monika.plus` / `Entitlement.isPlus()` (không đổi, theo [A2]); chỉ tên hiển thị là "Công việc+". |
+| Giá và dùng thử | **30.000đ/tháng, dùng thử 14 ngày** (sếp chốt 01/12: "chi phí chỉ 30k / tháng"; dùng thử 14 ngày tin 04:13). Giá năm: chưa có, cần sếp xác nhận nếu có gói năm. Định vị: ứng dụng nhanh, tốt cho công việc, hướng tới công ty nhỏ chưa dùng hệ thống SME. |
+| **Cần sếp xác nhận** | Có gói năm và giá năm không; có làm PC/iOS cho Công việc+ không; kênh bán B2B ngoài Play (Q8); loại tài khoản Play (Q6). Tên gói, giá tháng, dùng thử đã chốt. Lưu ý: tên mã trong code vẫn là `org.telegram.monika.plus` / `Entitlement.isPlus()` (không đổi, theo [A2]); chỉ tên hiển thị là "Công việc+". |
 
 ### K12. Tuân thủ Telegram API và nguồn mở
 | Mục | Nội dung |
@@ -203,17 +203,18 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | D6 | Bấm nút Tìm thì bàn phím tự bật. | K6 |
 | D7 | PC thay cả icon nhỏ ở khay hệ thống bằng logo Monigram. | K9 |
 | D9 | Dòng Giới thiệu: "Ứng dụng không chính thức, phát triển bởi AowVN, sử dụng Telegram API". | K1, K12 |
-| D10 | Công việc+ dùng thử 14 ngày (giá 30.000đ/tháng: chờ xác nhận lại, xem K11). | K11 |
+| D10 | Công việc+: 30.000đ/tháng, dùng thử 14 ngày. | K11 |
+| D11 | Chuông thông báo ở cuối thanh dưới thay chỗ avatar cũ, có chấm đỏ số chưa đọc. | K4, K6 |
 | D8 | PC không làm bo góc cửa sổ; cần đẹp mắt, mượt, nhanh, phản hồi nhanh. | K7 |
 
 **Còn mở, cần sếp xác nhận:**
 
 | # | Câu hỏi | Key |
 |---|---|---|
-| Q-b | Avatar góc phải bấm vào mở gì, có nhấn giữ đổi tài khoản không? (Chuông đã xuống cuối thanh dưới thay Menu, có chấm đỏ: điều phối viên báo lại ý sếp.) | K4, K6 |
+| Q-b | Avatar góc phải bấm vào mở gì, có nhấn giữ đổi tài khoản không? | K4, K6 |
 | Q-c | 3 chế độ bong bóng có bắt buộc không (nguồn chỉ thấy công tắc bật/tắt)? | K3 |
 | Q-d | PC: quy tắc "nước khác tự English" đã áp chưa? | K2 |
-| Q-e | Xác nhận lại 30.000đ/tháng và giá năm; kênh bán B2B ngoài Play; loại tài khoản Play; "Công việc+" có làm cho PC/iOS không. | K11 |
+| Q-e | Có gói năm/giá năm không; kênh bán B2B ngoài Play; loại tài khoản Play; "Công việc+" có làm cho PC/iOS không. | K11 |
 | Q-f | Có đưa quét virus vào danh sách key không? | Mục 3 |
 | Q-g | PC có cần cơ chế khai báo hook như `HOOKS.md` không? | K13 |
 
@@ -224,4 +225,4 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | 01/12/2026 | Tạo tài liệu v1 từ PLAN.md, project memory, các thread và repo. | Chờ sếp duyệt |
 | 01/12/2026 | v1.1: ghi 8 quyết định D1 đến D8 của sếp (avatar/bỏ tìm kiếm, PC thẻ Cần bạn, ngưỡng tốc độ, Android 6.0, tên "Công việc+", bàn phím tự bật, icon khay PC, không bo góc PC). | Sếp (04:11 UTC) |
 | 01/12/2026 | v1.2: chốt dòng Giới thiệu (phát triển bởi AowVN) và dùng thử 14 ngày; giá còn chờ xác nhận. | Sếp (04:13 UTC) |
-| 01/12/2026 | v1.3: chuông xuống cuối thanh dưới thay Menu cũ, có chấm đỏ (theo điều phối viên); ghi giá 30.000đ/tháng chờ xác nhận. | Chờ sếp xác nhận |
+| 01/12/2026 | v1.3: chốt chuông ở cuối thanh dưới thay Menu cũ (chấm đỏ) và giá Công việc+ 30.000đ/tháng, dùng thử 14 ngày. | Sếp (03:46 và 04:12 UTC) |
