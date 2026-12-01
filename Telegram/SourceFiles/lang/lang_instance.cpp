@@ -758,8 +758,8 @@ QString Instance::getNonDefaultValue(const QByteArray &key) const {
 		const QString &langId) {
 	if (key == "lng_about_text1") {
 		return (langId.startsWith(u"vi"_q)
-			? QString::fromUtf16(u"\u1ee8ng d\u1ee5ng nh\u1eafn tin mi\u1ec5n ph\u00ed, nh\u00e1nh ph\u00e1t tri\u1ec3n t\u1eeb Telegram Desktop, d\u1ef1a tr\u00ean {api_link}.")
-			: QString::fromUtf16(u"Free messaging app, a fork of Telegram Desktop, based on {api_link} for speed and security.")).toUtf8();
+			? QString::fromUtf16(u"\u1ee8ng d\u1ee5ng kh\u00f4ng ch\u00ednh th\u1ee9c, ph\u00e1t tri\u1ec3n b\u1edfi AowVN, s\u1eed d\u1ee5ng {api_link}.")
+			: QString::fromUtf16(u"Unofficial app, developed by AowVN, using {api_link}.")).toUtf8();
 	}
 	if (key == "lng_about_text1_api" || !value.contains("Telegram")) {
 		return value;
