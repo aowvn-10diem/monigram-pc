@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "test/test_l10n_seams.h"
 
 #include <QtCore/QFile>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QTimeZone>
 #include <QtCore/QDateTime>
 
@@ -748,7 +749,32 @@ QString Instance::getNonDefaultValue(const QByteArray &key) const {
 		: QString();
 }
 
-void Instance::applyValue(const QByteArray &key, const QByteArray &value) {
+// Monigram: user-visible "Telegram" becomes "Monigram" in every language
+// pack, including the ones downloaded from the cloud. Links, @handles and
+// the "Telegram API" credit (lng_about_text1_api) are left as they are.
+[[nodiscard]] static QByteArray MonigramRebrand(
+		const QByteArray &key,
+		const QByteArray &value,
+		const QString &langId) {
+	if (key == "lng_about_text1") {
+		return (langId.startsWith(u"vi"_q)
+			? QString::fromUtf16(u"\u1ee8ng d\u1ee5ng nh\u1eafn tin mi\u1ec5n ph\u00ed, nh\u00e1nh ph\u00e1t tri\u1ec3n t\u1eeb Telegram Desktop, d\u1ef1a tr\u00ean {api_link}.")
+			: QString::fromUtf16(u"Free messaging app, a fork of Telegram Desktop, based on {api_link} for speed and security.")).toUtf8();
+	}
+	if (key == "lng_about_text1_api" || !value.contains("Telegram")) {
+		return value;
+	}
+	static const auto expression = QRegularExpression(
+		u"(?<![/@.\\w])Telegram(?!\\.(?:org|me)\\b)"_q);
+	auto text = QString::fromUtf8(value);
+	text.replace(expression, u"Monigram"_q);
+	return text.toUtf8();
+}
+
+void Instance::applyValue(
+		const QByteArray &key,
+		const QByteArray &rawValue) {
+	const auto value = MonigramRebrand(key, rawValue, _id);
 	_nonDefaultValues[key] = value;
 	ParseKeyValue(key, value, [&](ushort key, QString &&value) {
 		_nonDefaultSet[key] = 1;
