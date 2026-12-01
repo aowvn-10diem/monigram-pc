@@ -176,4 +176,7 @@ jobs:
             TARGETS=$(grep -E '(codegen|style_|lang_auto|scheme)' ../all_targets.txt | grep -F 'Release' | head -n 20 | tr '\n' ' ')
           fi
           echo "Targets: $TARGETS"
-          ninja -C out -f build-Release.ninja -j 3 $TARGETS
+          # Git for Windows ships /usr/bin/link.exe which shadows the MSVC
+          # linker inside bash (the Rust build of the widget helper breaks).
+          CLDIR="$(dirname "$(which cl)")"
+          PATH="$CLDIR:$PATH" ninja -C out -f build-Release.ninja -j 3 $TARGETS
