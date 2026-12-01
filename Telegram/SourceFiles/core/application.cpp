@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "media/system_media_controls_manager.h"
 #include "window/notifications_manager.h"
 #include "window/themes/window_theme.h"
+#include "window/themes/window_themes_embedded.h"
 #include "ui/widgets/tooltip.h"
 #include "ui/gl/gl_detection.h"
 #include "ui/text/text_options.h"
@@ -584,6 +585,29 @@ void Application::startDomain() {
 
 void Application::startSettingsAndBackground() {
 	Local::rewriteSettingsIfNeeded();
+
+	// Monigram: Ocean accent colors and automatic dark mode, applied once
+	// before the theme starts so the very first frame is already themed.
+	{
+		const auto marker = cWorkingDir() + u"tdata/monigram_theme_init"_q;
+		if (!QFile::exists(marker)) {
+			auto file = QFile(marker);
+			if (file.open(QIODevice::WriteOnly)) {
+				file.close();
+			}
+			using Type = Window::Theme::EmbeddedType;
+			auto &colors = settings().themesAccentColors();
+			const auto day = QColor(0x0b, 0x86, 0xc4);
+			const auto night = QColor(0x2a, 0xa9, 0xc6);
+			colors.set(Type::Default, day);
+			colors.set(Type::DayBlue, day);
+			colors.set(Type::Night, night);
+			colors.set(Type::NightGreen, night);
+			settings().setSystemDarkModeEnabled(true);
+			Local::writeSettings();
+		}
+	}
+
 	Window::Theme::Background()->start();
 	checkSystemDarkMode();
 	Ui::SetScreenReaderModeDisabled(
