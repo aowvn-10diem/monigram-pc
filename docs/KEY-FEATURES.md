@@ -1,6 +1,6 @@
 # Monigram: Tính năng key (chuẩn chung mọi nền tảng)
 
-Phiên bản tài liệu: v1, ngày 01/12/2026. Chủ sở hữu: Bình Minh (AowVN).
+Phiên bản tài liệu: v1.1, ngày 01/12/2026. Chủ sở hữu: Bình Minh (AowVN).
 Áp dụng cho: Android (`aowvn-10diem/Monigram`), PC (`aowvn-10diem/monigram-pc`), Web và iOS khi có.
 
 **Luật chung:** mọi bản cập nhật của bất kỳ nền tảng nào (tính năng mới, gộp bản Telegram mới, sửa lỗi lớn) **phải giữ nguyên các tính năng key dưới đây**. Trước khi merge: (1) đọc cột "Quy tắc không được phá" của mọi key mà bản cập nhật chạm tới, (2) chạy các tiêu chí chấp nhận liên quan, (3) cập nhật cột trạng thái trong file này cùng PR. Muốn sửa hoặc bỏ một key thì phải có sếp duyệt, ghi vào mục "Nhật ký thay đổi" cuối file.
@@ -20,12 +20,12 @@ Nguồn: PLAN.md (do sếp viết), project memory, các thread của dự án (
 | K3 | Bong bóng chat, mặc định TẮT, bật trong Cài đặt | 🟡 | 🟡 | ➖ | ➖ |
 | K4 | Trung tâm thông báo dạng chuông | 🟡 | 🟡 | ➖ | ➖ |
 | K5 | Giao diện Ocean + dark mode | 🟡 | 🟡 | ➖ | ➖ |
-| K6 | Bố cục: thanh dưới đáy, thẻ "Cần bạn" + tiến độ, avatar, header chỉ chữ Monigram | 🟡 | ⬜ | ➖ | ➖ |
+| K6 | Bố cục: thanh dưới đáy, thẻ "Cần bạn" + tiến độ, avatar góc phải, header gọn (bỏ ba chấm, tìm kiếm) | 🟡 (còn sửa theo chốt 01/12) | ⬜ | ➖ | ➖ |
 | K7 | Hiệu năng: mở app nhanh hơn bản gốc, ít animation nhưng mượt | 🟡 | ⬜ | ➖ | ➖ |
 | K8 | Thông báo bền hơn bản gốc | 🟡 | ⬜ | ➖ | ➖ |
 | K9 | Icon, splash, màn chào Monigram | 🟡 | 🟡 | ➖ | ➖ |
 | K10 | Đồng bộ Android và PC | (chuẩn) | (chuẩn) | ➖ | ➖ |
-| K11 | Gói Free / Monika Plus (trả phí) | ⬜ | ➖ | ➖ | ➖ |
+| K11 | Gói Free / Công việc+ (trả phí) | ⬜ | ➖ | ➖ | ➖ |
 | K12 | Tuân thủ Telegram API và nguồn mở GPL-2.0 | 🟡 | 🟡 | ➖ | ➖ |
 | K13 | Kiến trúc fork: diff tối thiểu, hook có marker, đồng bộ upstream | ✅ | 🟡 | ➖ | ➖ |
 
@@ -44,7 +44,7 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | PC | 🟡 AppName/AppFile "Monigram", AppId mới, dữ liệu ở `%APPDATA%\Monigram`; lượt "đổi mọi chữ" chờ build. |
 | Tiêu chí chấp nhận | (1) Duyệt toàn bộ màn chính, Cài đặt, Giới thiệu, thông báo, đăng nhập: không còn chữ "Telegram" nào trỏ về chính app. (2) Link `t.me`, `telegram.org` mở được. (3) Mục Giới thiệu/Giấy phép còn dòng ghi công Telegram và GPL-2.0. (4) Cài song song được với Telegram chính thức (Android). |
 | Quy tắc không được phá | Không đổi Java package `org.telegram.*` (PLAN [A3]). Không xóa ghi công/giấy phép. Không dùng logo máy bay giấy trắng nền tròn xanh. Gộp bản Telegram mới xong phải quét lại chữ "Telegram" mới xuất hiện. |
-| **Cần sếp xác nhận** | Sau khi đổi tên, mục Giới thiệu còn giữ dòng "Ứng dụng không chính thức, dùng Telegram API" như PLAN §1/§10 không? (README Telegram yêu cầu: không dùng tên Telegram **hoặc** nói rõ là không chính thức.) |
+| **Cần sếp xác nhận** | Dòng ở mục Giới thiệu. Sếp đề xuất (01/12): "Ứng dụng không chính thức, được bảo mật bằng hệ thống AowVN, sử dụng Telegram API". **Chưa chốt**: cụm "bảo mật bằng hệ thống AowVN" là lời hứa về bảo mật mà nguồn chưa có tính năng nào đỡ (PLAN [A12]: chưa có server riêng; mã hóa tin nhắn do Telegram lo), có thể gây hiểu nhầm và vướng Data safety của Google Play. Đề xuất bản an toàn: "Monigram là ứng dụng không chính thức, sử dụng Telegram API." (README Telegram yêu cầu: không dùng tên Telegram **hoặc** nói rõ là không chính thức.) Cho tới khi sếp chốt, giữ nguyên dòng "không chính thức, dùng Telegram API". |
 
 ### K2. Ngôn ngữ: tiếng Việt mặc định, đổi nhanh sang English
 | Mục | Nội dung |
@@ -91,13 +91,13 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 ### K6. Bố cục: thanh dưới đáy, thẻ "Cần bạn", tiến độ
 | Mục | Nội dung |
 |---|---|
-| Mô tả | Đầu màn chính chỉ còn chữ "Monigram". Điều hướng dồn xuống khu ngón cái ở đáy: **Chat · Hoạt động · Soạn · Tìm · Menu** (Soạn, Tìm là nút hành động; Menu là avatar, nhấn giữ đổi tài khoản nhanh). Thẻ "Cần bạn" đầu danh sách chat: số việc cần trả lời + vòng tiến độ "đã xong hôm nay" (đếm cục bộ) + nút Xem. |
-| Nguồn | Sếp 29/11 16:44 ("làm cả", cần-bạn/việc/menu xuống dưới, trên đầu chỉ còn chữ Monigram), 18:15 ("cứ làm"), 01/12 (avatar góc phải). |
-| Android | 🟡 `MonikaTabs`, `MonikaNeedCard`, `MonikaProgress` (hook MainTabsActivity, DialogsActivity, GlassTabView). Tab Hoạt động = chat có @ chưa đọc. Chưa test máy thật. Còn lại: thư mục dạng viên thuốc ở đáy, tô nền tin nhắc đến bạn, glass header cho tab Hoạt động (⬜, chưa duyệt làm). |
-| PC | ⬜ Chưa làm thẻ "Cần bạn", tiến độ; thiết kế hiện là cho di động, cách quy đổi sang PC chưa chốt. |
-| Tiêu chí chấp nhận | (1) Header chỉ chữ "Monigram". (2) 5 mục ở đáy đúng thứ tự, mọi thao tác chính với tới được bằng một tay. (3) Thẻ "Cần bạn" hiện đúng số chat có @/reply chưa đọc, ẩn khi bằng 0. (4) Nhấn giữ Menu đổi tài khoản được. |
-| Quy tắc không được phá | Hook ở file gốc ngắn, có marker `[MONIKA]`, khai báo trong `HOOKS.md`. Không đưa lại logo Telegram lên header. |
-| **Cần sếp xác nhận** | (a) Vị trí avatar: yêu cầu 01/12 ghi "góc phải"; một báo cáo nội bộ ghi nhận có chỗ ghi góc trái, còn code hiện có avatar ở Menu cuối thanh dưới. (b) Icon tìm kiếm/ba chấm bên phải header: bỏ hay giữ (sếp chưa quyết). (c) Bản PC có làm thẻ "Cần bạn" không. |
+| Mô tả | Đầu màn chính gọn: chữ "Monigram" + **avatar ở góc phải thanh trên**; **bỏ icon ba chấm, bỏ icon tìm kiếm và bỏ luôn khung tìm kiếm trên cùng**. Điều hướng dồn xuống khu ngón cái ở đáy: **Chat · Hoạt động · Soạn · Tìm · Menu** (Soạn, Tìm là nút hành động). Bấm nút **Tìm** thì **bàn phím tự bật** để gõ ngay. Thẻ "Cần bạn" đầu danh sách chat: số việc cần trả lời + vòng tiến độ "đã xong hôm nay" (đếm cục bộ) + nút Xem, đặt đúng vùng mắt quét đầu tiên, dễ nhìn. |
+| Nguồn | Sếp 29/11 16:44 ("làm cả", cần-bạn/việc/menu xuống dưới, trên đầu chỉ còn chữ Monigram), 18:15 ("cứ làm"); chốt 01/12 04:11 (avatar góc phải, bỏ ba chấm + tìm kiếm + khung tìm kiếm, PC làm thẻ Cần bạn, bàn phím tự bật khi bấm Tìm). |
+| Android | 🟡 `MonikaTabs`, `MonikaNeedCard`, `MonikaProgress` (hook MainTabsActivity, DialogsActivity, GlassTabView). Tab Hoạt động = chat có @ chưa đọc. Chưa test máy thật. **Việc mới theo chốt 01/12** (⬜): avatar sang góc phải thanh trên, bỏ ba chấm/tìm kiếm/khung tìm, bàn phím tự bật khi bấm Tìm. Còn lại chưa duyệt: thư mục dạng viên thuốc, tô nền tin nhắc đến bạn, glass header cho tab Hoạt động. |
+| PC | ⬜ **Có làm** thẻ "Cần bạn" + tiến độ (sếp chốt 01/12), đặt đúng vùng mắt quét; cách bố trí cụ thể trên màn rộng cần thiết kế riêng. |
+| Tiêu chí chấp nhận | (1) Header chỉ chữ "Monigram" và avatar góc phải; không còn icon ba chấm, icon tìm kiếm, khung tìm kiếm. (2) 5 mục ở đáy đúng thứ tự, mọi thao tác chính với tới được bằng một tay. (3) Bấm Tìm: bàn phím bật ngay, không cần chạm thêm. (4) Thẻ "Cần bạn" hiện đúng số chat có @/reply chưa đọc, ẩn khi bằng 0, nằm trong vùng nhìn đầu tiên. (5) Nhấn giữ Menu đổi tài khoản được. (6) Mọi chức năng cũ của menu ba chấm vẫn truy cập được (qua Menu cuối thanh dưới). |
+| Quy tắc không được phá | Hook ở file gốc ngắn, có marker `[MONIKA]`, khai báo trong `HOOKS.md`. Không đưa lại logo Telegram lên header. Không thêm lại khung/icon tìm kiếm trên đầu. |
+| **Cần sếp xác nhận** | (a) Khi bỏ ba chấm, chuông Trung tâm thông báo (K4, hiện là menu item thanh trên) đặt ở đâu: giữ ở thanh trên cạnh avatar? (b) Mục "Menu" cuối thanh dưới còn là avatar hay đổi thành icon khác, vì avatar đã lên góc phải? |
 
 ### K7. Hiệu năng: mở app nhanh hơn bản gốc, ít animation nhưng mượt
 | Mục | Nội dung |
@@ -105,8 +105,8 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | Mô tả | Mở app (cold start) nhanh hơn Telegram gốc; mặc định giảm hiệu ứng nặng nhưng thao tác vẫn mượt (không giật khi cuộn danh sách chat và Trung tâm thông báo). |
 | Nguồn | Sếp 01/12 (tăng tốc mở app, giảm animation); PLAN Phase 6 (kiểm độ mượt); mục tiêu chung "mượt hơn bản gốc Telegram" (memory). |
 | Android | 🟡 Hook `LiteMode.java` (mặc định ít hiệu ứng nặng, `MonikaPerf`). Phần tăng tốc mở app: code xong, chờ build, chưa đo. |
-| PC | ⬜ Chưa có hạng mục. |
-| Tiêu chí chấp nhận (đề xuất, **cần sếp xác nhận ngưỡng**) | (1) Đo cold start cùng máy, cùng tài khoản, so Telegram bản gốc cùng version upstream: Monigram không chậm hơn, mục tiêu nhanh hơn (trung vị 5 lần). (2) Cuộn danh sách chat và Trung tâm thông báo không rớt khung hình rõ rệt trên máy tầm trung. (3) Giảm animation không làm mất phản hồi thao tác (chạm có phản hồi ngay). |
+| PC | ⬜ Chưa có hạng mục. Sếp chốt 01/12: **không làm bo góc cửa sổ**; chỉ cần đẹp mắt, mượt, nhanh, phản hồi nhanh. |
+| Tiêu chí chấp nhận (sếp duyệt ngưỡng 01/12: "không chậm hơn, mục tiêu nhanh hơn Telegram gốc cùng máy") | (1) Đo cold start cùng máy, cùng tài khoản, so Telegram bản gốc cùng version upstream: Monigram không chậm hơn, mục tiêu nhanh hơn (trung vị 5 lần). (2) Cuộn danh sách chat và Trung tâm thông báo không rớt khung hình rõ rệt trên máy tầm trung. (3) Giảm animation không làm mất phản hồi thao tác (chạm có phản hồi ngay). |
 | Quy tắc không được phá | Mọi tính năng mới không được làm chậm cold start so với mốc đo gần nhất. Không thêm animation nặng mặc định. Người dùng vẫn bật lại hiệu ứng được trong cài đặt. |
 
 ### K8. Thông báo bền hơn bản gốc
@@ -125,10 +125,10 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | Mô tả | Logo M (gradient xanh biển → xanh lá, chữ M có nếp máy bay giấy) làm icon, splash, màn chào. Màn chào có slogan tiếng Việt/Anh. |
 | Nguồn | `monika/logo.svg` (SVG gốc do sếp đưa); sếp 30/11 (màn chào, viền trắng icon), 01/12 (splash). |
 | Android | 🟡 Icon sinh bằng `node scripts/gen-monika-icons.js` từ `monika/logo.svg`; adaptive icon đã bỏ viền trắng `icon_background_clip`; splash Android 12+ `monika_splash.xml` (xem `monika/SPLASH.md`); màn chào/đăng nhập chữ Monigram + quả cầu Ocean + chữ M. Android 11 trở xuống chỉ có nền đơn sắc (giới hạn hệ điều hành). |
-| PC | 🟡 Icon M từ `monika/logo.svg` (winrc); màn chào logo M + nền Ocean + slogan, nút ngôn ngữ góc phải. |
-| Tiêu chí chấp nhận | (1) Icon launcher, icon thông báo, splash, màn chào đều là logo M, không còn máy bay giấy Telegram. (2) Icon không viền trắng. (3) Splash hiện đúng ở Android 12+ ở cả sáng/tối. |
-| Quy tắc không được phá | Nguồn logo duy nhất là `monika/logo.svg`; đổi logo thì sinh lại bằng script, không sửa tay từng icon. Không dùng logo/ảnh Telegram trong build. |
-| **Cần sếp xác nhận** | Android tối thiểu: sếp nói "Android 8 trở lên", báo cáo kỹ thuật từng ghi 6.0; chưa chốt. |
+| PC | 🟡 Icon M từ `monika/logo.svg` (winrc); màn chào logo M + nền Ocean + slogan, nút ngôn ngữ góc phải. ⬜ Việc mới (sếp 01/12): **thay cả icon nhỏ ở khay hệ thống** (góc phải dưới Windows, lúc Monigram ẩn/thu nhỏ) bằng logo Monigram. |
+| Tiêu chí chấp nhận | (1) Icon launcher, icon thông báo, splash, màn chào đều là logo M, không còn máy bay giấy Telegram. (2) Icon không viền trắng. (3) Splash hiện đúng ở Android 12+ ở cả sáng/tối. (4) PC: icon khay hệ thống là logo M, rõ ở cả nền khay sáng và tối, cả khi có huy hiệu chưa đọc. |
+| Quy tắc không được phá | Nguồn logo duy nhất là `monika/logo.svg`; đổi logo thì sinh lại bằng script, không sửa tay từng icon. Không dùng logo/ảnh Telegram trong build (kể cả icon khay và icon trạng thái chưa đọc/tắt tiếng của PC). |
+| Android tối thiểu | **Android 6.0 (API 23)** trở lên (sếp chốt 01/12). Mọi tính năng key phải chạy hoặc tự ẩn có lý do trên Android 6 đến 10 (vd. bong bóng chỉ Android 11+, splash chỉ Android 12+). |
 
 ### K10. Đồng bộ Android và PC
 | Mục | Nội dung |
@@ -139,15 +139,15 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 | Tiêu chí chấp nhận | (1) Cột trạng thái Android và PC trong bảng tổng quan không lệch quá một bậc sau mỗi đợt. (2) Mỗi PR đổi một key ở một nền tảng ghi kèm: "đã/chưa làm bên kia" và mở việc theo dõi. (3) Mặc định (bong bóng tắt, ngôn ngữ, theme) giống nhau. |
 | Quy tắc không được phá | Không phát hành tính năng key chỉ ở một bên mà không ghi trạng thái lệch ở file này. Chuỗi Việt/Anh dùng chung nội dung. |
 
-### K11. Gói Free / Monika Plus (kế hoạch trả phí)
+### K11. Gói Free / Công việc+ (kế hoạch trả phí)
 | Mục | Nội dung |
 |---|---|
-| Mô tả | Mục tiêu kinh doanh: bán cho doanh nghiệp qua Google Play. Free: đủ tính năng lõi (K1 đến K9). **Plus** (thuê bao tháng/năm qua Google Play Billing): bộ giao diện cao cấp (nhiều theme, màu nhấn, icon thay thế), tag @all (chỉ admin, chia lô, hộp xác nhận số người), backup chat + file lên Google Drive/OneDrive (tăng dần, chạy tiếp được, quyền hẹp `drive.file`/App Folder). |
+| Mô tả | Mục tiêu kinh doanh: bán cho doanh nghiệp qua Google Play. Free: đủ tính năng lõi (K1 đến K9). Gói trả phí tên **"Công việc+"** (sếp chốt 01/12; PLAN cũ gọi "Monika Plus", trong tài liệu này "Plus" chỉ gói này) (thuê bao tháng/năm qua Google Play Billing): bộ giao diện cao cấp (nhiều theme, màu nhấn, icon thay thế), tag @all (chỉ admin, chia lô, hộp xác nhận số người), backup chat + file lên Google Drive/OneDrive (tăng dần, chạy tiếp được, quyền hẹp `drive.file`/App Folder). |
 | Nguồn | PLAN §0 [A9..A12], §10B, Phase 8 đến 12. Sếp chưa trả lời Q7 (giá/dùng thử) và Q8 (bán license B2B ngoài Play). |
 | Trạng thái | Android ⬜ (chưa làm gì ở Phase 8 đến 12). PC/Web/iOS ➖: PLAN chỉ nói Android. |
 | Tiêu chí chấp nhận | Theo PLAN: mua thử bằng license tester thì Plus mở, hủy/hết hạn thì khóa, cài lại thì khôi phục; theme Plus đổi tức thì; @all trên nhóm 300 người đủ lô, không flood; backup 1 chat 10.000 tin + 1 GB, kill giữa chừng chạy tiếp không trùng. |
 | Quy tắc không được phá | Mọi tính năng Plus nằm trong `org.telegram.monika.plus`, mở khóa qua một lớp duy nhất `Entitlement.isPlus()` ([A10]). Không thu phí tính năng lõi (K1 đến K9). Không có server riêng ở bản đầu (nếu cần: Cloudflare Worker gói miễn phí). Plus gắn tài khoản Google Play, không gắn tài khoản Telegram. Liệt kê mọi hình thức kiếm tiền trong mô tả store. |
-| **Cần sếp xác nhận** | Tên gói (PLAN ghi "Monika Plus", nay app tên Monigram); giá và dùng thử (Q7); có làm PC/iOS cho Plus không; kênh bán B2B ngoài Play (Q8); loại tài khoản Play (Q6). |
+| **Cần sếp xác nhận** | Giá và dùng thử (Q7); có làm PC/iOS cho Công việc+ không; kênh bán B2B ngoài Play (Q8); loại tài khoản Play (Q6). Tên gói đã chốt. Lưu ý: tên mã trong code vẫn là `org.telegram.monika.plus` / `Entitlement.isPlus()` (không đổi, theo [A2]); chỉ tên hiển thị là "Công việc+". |
 
 ### K12. Tuân thủ Telegram API và nguồn mở
 | Mục | Nội dung |
@@ -188,23 +188,36 @@ Ghi chú nền tảng: iOS "làm sau" (project memory), chưa có repo hay kế 
 - Lỗi ở bước nhập mật khẩu hai lớp khi đăng nhập (Android, 30/11): nghi lỗi phía server (`RPC_CALL_FAIL`), chưa xác nhận.
 - Chưa có kết quả test máy thật cho: push FCM (H2), bong bóng, ngôn ngữ, thanh dưới/thẻ "Cần bạn", chuông.
 
-## 5. Tổng hợp "cần sếp xác nhận"
+## 5. Tổng hợp quyết định và câu hỏi còn mở
+
+**Đã chốt (sếp trả lời 01/12/2026 04:11):**
+
+| # | Quyết định | Key |
+|---|---|---|
+| D1 | Avatar ở góc phải thanh trên; bỏ icon ba chấm, bỏ icon tìm kiếm, bỏ luôn khung tìm kiếm trên cùng. | K6 |
+| D2 | Bản PC có làm thẻ "Cần bạn" + tiến độ, đặt đúng vùng mắt quét, dễ nhìn. | K6, K10 |
+| D3 | Chuẩn tốc độ: không chậm hơn, mục tiêu nhanh hơn Telegram gốc cùng máy. | K7 |
+| D4 | Android tối thiểu 6.0 (API 23). | K9 |
+| D5 | Tên gói trả phí hiển thị: "Công việc+". | K11 |
+| D6 | Bấm nút Tìm thì bàn phím tự bật. | K6 |
+| D7 | PC thay cả icon nhỏ ở khay hệ thống bằng logo Monigram. | K9 |
+| D8 | PC không làm bo góc cửa sổ; cần đẹp mắt, mượt, nhanh, phản hồi nhanh. | K7 |
+
+**Còn mở, cần sếp xác nhận:**
 
 | # | Câu hỏi | Key |
 |---|---|---|
-| 1 | Mục Giới thiệu còn dòng "không chính thức, dùng Telegram API" sau khi đổi tên không? | K1, K12 |
-| 2 | Vị trí avatar: góc phải (yêu cầu 01/12) hay còn ở Menu cuối thanh dưới? Có bỏ icon tìm kiếm/ba chấm không? | K6 |
-| 3 | PC có làm thẻ "Cần bạn" + tiến độ không? | K6, K10 |
-| 4 | Ngưỡng đo tốc độ mở app và độ mượt (đề xuất ở K7). | K7 |
-| 5 | Android tối thiểu: 8 hay 6.0? | K9 |
-| 6 | 3 chế độ bong bóng có bắt buộc không? | K3 |
-| 7 | Quy tắc "nước khác tự English" trên PC. | K2 |
-| 8 | Tên gói trả phí, giá, dùng thử, kênh B2B, loại tài khoản Play; Plus có làm cho PC/iOS không. | K11 |
-| 9 | Có đưa quét virus vào danh sách key không. | Mục 3 |
-| 10 | PC có cần cơ chế khai báo hook như `HOOKS.md` không. | K13 |
+| Q-a | Dòng ở mục Giới thiệu: giữ "không chính thức, dùng Telegram API", hay dùng bản sếp đề xuất có cụm "được bảo mật bằng hệ thống AowVN" (cụm này chưa có tính năng nào đỡ, xem K1). | K1, K12 |
+| Q-b | Chuông Trung tâm thông báo đặt ở đâu khi bỏ ba chấm? Mục Menu cuối thanh dưới còn là avatar hay icon khác? | K4, K6 |
+| Q-c | 3 chế độ bong bóng có bắt buộc không (nguồn chỉ thấy công tắc bật/tắt)? | K3 |
+| Q-d | PC: quy tắc "nước khác tự English" đã áp chưa? | K2 |
+| Q-e | Giá, dùng thử, kênh bán B2B ngoài Play, loại tài khoản Play; "Công việc+" có làm cho PC/iOS không. | K11 |
+| Q-f | Có đưa quét virus vào danh sách key không? | Mục 3 |
+| Q-g | PC có cần cơ chế khai báo hook như `HOOKS.md` không? | K13 |
 
 ## 6. Nhật ký thay đổi
 
 | Ngày | Thay đổi | Người duyệt |
 |---|---|---|
 | 01/12/2026 | Tạo tài liệu v1 từ PLAN.md, project memory, các thread và repo. | Chờ sếp duyệt |
+| 01/12/2026 | v1.1: ghi 8 quyết định D1 đến D8 của sếp (avatar/bỏ tìm kiếm, PC thẻ Cần bạn, ngưỡng tốc độ, Android 6.0, tên "Công việc+", bàn phím tự bật, icon khay PC, không bo góc PC). | Sếp (04:11 UTC) |
