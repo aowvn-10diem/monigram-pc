@@ -2,6 +2,57 @@
 
 This guide defines repository-wide instructions for coding agents working with the Telegram Desktop codebase.
 
+## Monigram (đọc trước, ưu tiên hơn các mục tiếng Anh bên dưới khi mâu thuẫn)
+
+Phần này dành cho phiên OpenCode (và mọi agent) làm việc ở repo `aowvn-10diem/monigram-pc`. Viết và trả lời bằng tiếng Việt, ngắn gọn.
+
+### Bối cảnh
+
+- **Monigram PC** là bản fork Telegram Desktop (C++/Qt), do AowVN phát triển, dùng Telegram API, **không phải ứng dụng chính thức**. Chủ dự án: Bình Minh ("sếp"). Điều phối viên: Claude. Nhánh mặc định `dev`.
+- Mục tiêu: đủ tính năng như bản Android (`aowvn-10diem/Monigram`), **mượt hơn** và **giữ thông báo tốt hơn** bản gốc. Chỉ sếp tự dùng ở giai đoạn này.
+- Đổi chữ "Telegram" thành "Monigram" ở giao diện nhưng **giữ nguyên** link `t.me`, giấy phép GPL và ghi công. Dữ liệu người dùng ở `%APPDATA%\Monigram`.
+- Code riêng của Monigram nằm ở `Telegram/SourceFiles/monigram/` (bong bóng, trung tâm thông báo, v.v.).
+- Các mục "AI Tasks" (hàng đợi `../ai-tdesktop`), "Working from Codex on Windows + WSL" và "Remote CI Build Validation (private-ci)" bên dưới là của upstream và **không áp dụng** cho phiên OpenCode ở đây. Quy ước code, style, localization, commit (kể cả cấm `Co-Authored-By:`) **vẫn áp dụng**.
+
+### Đọc trước khi làm
+
+1. `docs/KEY-FEATURES.md`: chuẩn 13 tính năng key K1-K13. Mọi thay đổi **phải giữ** các key; đọc cột "Quy tắc không được phá" của key mà thay đổi chạm tới. (File này đang ở PR #2, có thể chưa gộp vào nhánh bạn tách ra: đọc từ nhánh `claude/project-thread-skvpd6`.)
+2. `docs/AGENT-PROTOCOL.md`: cách nhận việc, nhánh, PR, báo trạng thái qua GitHub. **Bắt buộc theo.**
+3. `PLAN.md`: kế hoạch ban đầu do sếp viết, **không nằm trong repo**. Cần thì hỏi điều phối viên trong Issue. Lưu ý PLAN ghi "chỉ làm Android" là đã lỗi thời.
+4. `docs/building-win.md` (cách build Windows của upstream) và tóm tắt tiến độ PC mà điều phối viên giữ: hỏi điều phối viên nếu cần, file tóm tắt không nằm trong repo.
+
+### Build trên GitHub Actions
+
+Mặc định coi build và kiểm trên CI là chuẩn; chi tiết ở mục 7 của `docs/AGENT-PROTOCOL.md`. Tóm tắt:
+
+- **Build đầy đủ mất khoảng 2,5 giờ**, nên **kiểm biên dịch nhanh trước** (`monigram-win-check.yml`, khoảng 30-40 phút, chỉ biên dịch các `.cpp` đã đổi). Chỉ kích build đầy đủ bằng chuỗi `[full-build]` trong thông điệp commit khi check đã xanh và đã gom hết thay đổi.
+- **Không viết `[full-build]` trong thân commit khi không muốn build đầy đủ.** Push liên tiếp hủy check đang chạy: chờ xong rồi mới push tiếp.
+- Secret CI: `MONIKA_API_ID`, `MONIKA_API_HASH` (Repository secrets). **Không bao giờ commit** secret hay dán vào comment.
+- Sửa C++ gọn, đúng ngay lần đầu: mỗi lỗi biên dịch là một vòng CI dài.
+
+### Tiết kiệm token
+
+- **Không canh build liên tục.** Nghỉ dài rồi mới xem; khi xem chỉ đọc **đuôi log** (vài chục dòng cuối) và báo xanh/đỏ/dòng lỗi, không đọc log thô.
+- **Gom thay đổi** trước khi push để mỗi push chỉ kích một lần check.
+- Không đọc lại file đã đọc; không quét cả cây thư mục (repo rất lớn, đọc đúng thư mục liên quan).
+- **Xong đúng yêu cầu của Issue thì dừng.** Không thêm tính năng, không refactor ngoài phạm vi.
+- Cùng một lỗi sửa quá 2 lần chưa được: dừng, ghi rõ triệu chứng và đã thử gì vào Issue, gắn `blocked` hoặc `needs-owner`, đừng thử mò tiếp.
+
+### Subagent
+
+Được phép dùng subagent để tăng tốc, theo quy tắc:
+
+- Giao cho subagent việc **đọc, quét, tìm kiếm, đọc đuôi log CI**. Phần quyết định và sửa code do phiên chính làm.
+- **Mỗi subagent một nhiệm vụ rõ**, ghi phạm vi (thư mục/file) và dạng kết quả mong muốn.
+- Yêu cầu kết quả **gọn** (dưới 40 dòng, chỉ sự thật đọc được, chỗ không chắc ghi "không chắc").
+- Không cho hai subagent cùng sửa một file. Không cho subagent commit hoặc push.
+
+### Việc cần sếp quyết
+
+Gắn nhãn `needs-owner` trên Issue, kèm một câu hỏi và phương án khuyến nghị (xem `docs/AGENT-PROTOCOL.md`). Không tự quyết về: giá/gói, chữ hiển thị pháp lý, đổi hướng thiết kế, thứ cần secret hoặc tài khoản.
+
+---
+
 ## AI Tasks
 
 In this repository "task" is a specific term. It always means one work record in
